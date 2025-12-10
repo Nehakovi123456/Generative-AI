@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Screening System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            padding: 32px 20px;
+            background: #ffffff;
+            color: #14532d;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+        }
+
+        .header-left h1 {
+            font-size: 2.4em;
+            font-weight: 750;
+            letter-spacing: 0.03em;
+            color: #14532d;
+            margin-bottom: 6px;
+        }
+
+        .header-left p {
+            font-size: 0.98em;
+            color: #166534;
+        }
+
+        .header-tag {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid #a7f3d0;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #14532d;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #dcfce7;
+        }
+
+        .header-tag-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #22c55e;
+        }
+
+        .main-card {
+            background: #f0fdf4;
+            border-radius: 18px;
+            padding: 28px 28px 30px;
+            box-shadow: 0 14px 35px rgba(22, 163, 74, 0.15);
+            border: 1px solid #bbf7d0;
+        }
+
+        .form-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+            gap: 26px;
+            align-items: flex-start;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #14532d;
+            font-size: 0.96em;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s;
+            background: #FFFFFF;
+            color: #14532d;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.4);
+        }
+
+        .file-upload {
+            border: 1px dashed #86efac;
+            border-radius: 14px;
+            padding: 28px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #ecfdf5;
+        }
+
+        .file-upload:hover {
+            border-color: #16a34a;
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+        }
+
+        .file-upload.drag-over {
+            border-color: #16a34a;
+            background: #dcfce7;
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.35);
+            transform: scale(1.02);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-text {
+            color: #14532d;
+            font-size: 1.02em;
+            font-weight: 500;
+        }
+
+        .file-upload-text small {
+            display: block;
+            margin-top: 8px;
+            color: #15803d;
+            font-size: 0.9em;
+        }
+
+        .file-list {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            display: none;
+            border: 1px solid #e2e8f0;
+        }
+
+        .file-list-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .file-item {
+            padding: 12px 15px;
+            background: white;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .file-item:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .file-name {
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .remove-file {
+            color: #e53e3e;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .remove-file:hover {
+            background: #fff5f5;
+        }
+
+        .btn-analyze {
+            width: 100%;
+            padding: 15px;
+            background: #16a34a;
+            color: #ecfdf5;
+            border: none;
+            border-radius: 999px;
+            font-size: 1.02em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s;
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(22, 163, 74, 0.45);
+            filter: brightness(1.02);
+        }
+
+        .btn-analyze:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 18px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-analyze:disabled {
+            background: #bbf7d0;
+            color: #15803d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            color: #14532d;
+            font-weight: 500;
+            font-size: 1.02em;
+        }
+
+        .results {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .results-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            flex: 1 1 220px;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            color: white;
+            padding: 18px 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+        }
+
+        .summary-card.secondary {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+        }
+
+        .summary-label {
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+
+        .summary-value {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .summary-subtext {
+            margin-top: 6px;
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+
+        .results-header {
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bbf7d0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: #14532d;
+        }
+
+        .results-header h2 {
+            font-size: 1.4em;
+            font-weight: 650;
+        }
+
+        .results-header span {
+            font-size: 0.85em;
+            color: #15803d;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid #bbf7d0;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: #cbd5e0;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        .result-title {
+            font-size: 1.2em;
+            font-weight: 650;
+            color: #14532d;
+        }
+
+        .rank-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1em;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .rank-1 {
+            background: #10b981;
+        }
+
+        .rank-2 {
+            background: #3b82f6;
+        }
+
+        .rank-3 {
+            background: #f59e0b;
+        }
+
+        .score-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .score-item {
+            background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #bbf7d0;
+            transition: all 0.2s;
+        }
+
+        .score-item:hover {
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
+        }
+
+        .score-label {
+            font-size: 0.75em;
+            color: #16a34a;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #14532d;
+        }
+
+        .fit-score .score-value {
+            color: #10b981;
+            font-size: 2.2em;
+        }
+
+        .category-score .score-value {
+            font-size: 1.8em;
+        }
+
+        .skills-section {
+            margin-top: 25px;
+        }
+
+        .skills-title {
+            font-weight: 550;
+            color: #14532d;
+            margin-bottom: 12px;
+            font-size: 1.05em;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #dcfce7;
+            color: #14532d;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .skill-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .matched-skill {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 25px;
+            display: none;
+            font-weight: 500;
+            border: 1px solid #fecaca;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .main-card {
+                padding: 25px;
+            }
+
+            .score-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>🤖 AI Resume Screening Studio</h1>
+                <p>Upload candidate resumes, paste a job description, and instantly see ranked matches with role suggestions.</p>
+            </div>
+            <div class="header-right">
+                <div class="header-tag">
+                    <span class="header-tag-dot"></span>
+                    LIVE ANALYZER
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="form-layout">
+                <form id="resumeForm">
+                    <div class="form-group">
+                        <label for="job_description">📋 Job Description *</label>
+                        <textarea id="job_description" name="job_description" rows="8"
+                            placeholder="Describe the role, required skills, tech stack, experience level, and responsibilities..."
+                            required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-analyze" id="analyzeBtn">
+                        <span>🔍 Analyze Resumes</span>
+                    </button>
+                </form>
+
+                <div>
+                    <div class="form-group">
+                        <label>📁 Upload Resumes *</label>
+                        <div class="file-upload" id="fileUpload">
+                            <input type="file" id="resumes" name="resumes" accept=".pdf,.txt" multiple required>
+                            <div class="file-upload-icon">📄</div>
+                            <div class="file-upload-text">
+                                Click to browse or drag files here
+                                <small>PDF and TXT files supported • Multiple files allowed</small>
+                            </div>
+                        </div>
+                        <div class="file-list" id="fileList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p class="loading-text">Analyzing resumes...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="results" id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+
+        // Prevent default drag behaviors on the entire page (but allow file upload area to handle them)
+        ['dragenter', 'dragover'].forEach(eventName => {
+            document.addEventListener(eventName, (e) => {
+                // Only prevent if not over the file upload area
+                if (!e.target.closest('#fileUpload')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, false);
+        });
+
+        // Try the relative endpoint first (/analyze). If that fails due to network/host issues
+        // (e.g. page opened as file:// or server not reachable via relative path), retry with
+        // the explicit localhost address.
+        const RELATIVE_ANALYZE = '/analyze';
+        const FULL_ANALYZE = 'http://127.0.0.1:5000/analyze';
+
+        // Check if page is opened via file:// protocol
+        function isFileProtocol() {
+            return window.location.protocol === 'file:';
+        }
+
+        async function postToAnalyze(formData) {
+            // If opened via file://, browsers block fetch requests - show helpful error
+            if (isFileProtocol()) {
+                const error = new Error('Cannot connect to server');
+                error.isFileProtocol = true;
+                throw error;
+            }
+
+            // Try relative path first
+            try {
+                console.log('Attempting relative fetch to:', RELATIVE_ANALYZE);
+                const res = await fetch(RELATIVE_ANALYZE, { method: 'POST', body: formData });
+                console.log('Relative fetch succeeded, status:', res.status);
+                return res;
+            } catch (err) {
+                console.warn('Relative /analyze failed, retrying with full URL...', err);
+            }
+
+            // Try explicit full URL as a fallback
+            try {
+                console.log('Attempting full URL fetch to:', FULL_ANALYZE);
+                const res2 = await fetch(FULL_ANALYZE, { method: 'POST', body: formData });
+                console.log('Full URL fetch succeeded, status:', res2.status);
+                return res2;
+            } catch (err2) {
+                console.error('Both fetch attempts failed:', err2);
+                // Check if it's a network error (server might not be running)
+                if (err2.message === 'Failed to fetch') {
+                    const error = new Error('Cannot connect to server');
+                    error.isServerNotRunning = true;
+                    throw error;
+                }
+                throw err2;
+            }
+        }
+
+        const fileInput = document.getElementById('resumes');
+        const fileUpload = document.getElementById('fileUpload');
+        const fileList = document.getElementById('fileList');
+
+        fileUpload.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop functionality
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fileUpload.classList.add('drag-over');
+        });
+
+        fileUpload.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fileUpload.classList.add('drag-over');
+        });
+
+        fileUpload.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            // Only remove drag-over if we're actually leaving the drop zone
+            if (!fileUpload.contains(e.relatedTarget)) {
+                fileUpload.classList.remove('drag-over');
+            }
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fileUpload.classList.remove('drag-over');
+
+            const droppedFiles = e.dataTransfer.files;
+            if (droppedFiles.length === 0) {
+                return;
+            }
+
+            // Filter only PDF and TXT files
+            const validFiles = Array.from(droppedFiles).filter(file => {
+                const ext = file.name.toLowerCase().split('.').pop();
+                return ext === 'pdf' || ext === 'txt';
+            });
+
+            if (validFiles.length === 0) {
+                alert('Please drop only PDF or TXT files.');
+                return;
+            }
+
+            if (validFiles.length < droppedFiles.length) {
+                alert(`Only ${validFiles.length} valid file(s) were added. PDF and TXT files are supported.`);
+            }
+
+            // Merge with existing files
+            const fileMap = new Map();
+            selectedFiles.forEach(f => {
+                const key = `${f.name}__${f.size}__${f.lastModified}`;
+                fileMap.set(key, f);
+            });
+
+            validFiles.forEach(f => {
+                const key = `${f.name}__${f.size}__${f.lastModified}`;
+                if (!fileMap.has(key)) {
+                    fileMap.set(key, f);
+                }
+            });
+
+            selectedFiles = Array.from(fileMap.values());
+
+            // Update the file input
+            const dt = new DataTransfer();
+            selectedFiles.forEach(f => dt.items.add(f));
+            fileInput.files = dt.files;
+
+            displayFiles();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            // Merge newly selected files with existing ones (so multiple selection dialogs accumulate).
+            const incoming = Array.from(e.target.files);
+            const fileMap = new Map();
+
+            // Keep already selected files
+            selectedFiles.forEach(f => {
+                const key = `${f.name}__${f.size}__${f.lastModified}`;
+                fileMap.set(key, f);
+            });
+
+            // Add new files, skipping duplicates
+            incoming.forEach(f => {
+                const key = `${f.name}__${f.size}__${f.lastModified}`;
+                if (!fileMap.has(key)) {
+                    fileMap.set(key, f);
+                }
+            });
+
+            selectedFiles = Array.from(fileMap.values());
+
+            // Reflect merged selection back into the input for consistency
+            const dt = new DataTransfer();
+            selectedFiles.forEach(f => dt.items.add(f));
+            fileInput.files = dt.files;
+
+            displayFiles();
+        });
+
+        function displayFiles() {
+            if (selectedFiles.length === 0) {
+                fileList.style.display = 'none';
+                return;
+            }
+
+            fileList.style.display = 'block';
+            fileList.innerHTML = '<div class="file-list-title">Selected Files:</div>';
+
+            selectedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span class="file-name">📄 ${file.name}</span>
+                    <span class="remove-file" onclick="removeFile(${index})">✖</span>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+
+            displayFiles();
+        }
+
+        document.getElementById('resumeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('job_description', document.getElementById('job_description').value);
+
+            selectedFiles.forEach(file => {
+                formData.append('resumes', file);
+            });
+
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+
+            try {
+                const response = await postToAnalyze(formData);
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    try {
+                        const json = JSON.parse(text);
+                        showError(json.error || `Server error: ${response.status}`);
+                    } catch (e) {
+                        showError(`Server error: ${response.status} - ${text.substring(0, 100)}...`);
+                    }
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data.results);
+                } else {
+                    showError(data.error || 'An error occurred');
+                }
+            } catch (error) {
+                console.error(error);
+                
+                // Provide helpful error messages based on the error type
+                let errorMessage = 'Failed to analyze resumes: ';
+                
+                if (error.isFileProtocol) {
+                    errorMessage = `⚠️ Cannot connect to server. The page was opened directly from the file system.\n\n` +
+                        `Please access the application through the Flask server:\n` +
+                        `1. Make sure the Flask server is running (run: python app.py)\n` +
+                        `2. Open your browser and go to: http://127.0.0.1:5000/\n\n` +
+                        `Do not open the HTML file directly from the file system.`;
+                } else if (error.isServerNotRunning) {
+                    errorMessage = `⚠️ Cannot connect to server. The Flask server may not be running.\n\n` +
+                        `Please:\n` +
+                        `1. Open a terminal/command prompt\n` +
+                        `2. Navigate to the project directory\n` +
+                        `3. Run: python app.py\n` +
+                        `4. Make sure the server starts on http://127.0.0.1:5000/\n` +
+                        `5. Then refresh this page`;
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showError(errorMessage);
+            } finally {
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            if (!results || results.length === 0) {
+                resultsDiv.innerHTML = '<div class="results-header"><h2>📊 Analysis Results</h2><p style="margin-top: 10px; color:#6c757d;">No resumes could be analyzed. Please check the files and try again.</p></div>';
+                resultsDiv.style.display = 'block';
+                return;
+            }
+
+            const topCandidate = results[0];
+            const avgFit = (results.reduce((sum, r) => sum + (r.fit_score || 0), 0) / results.length).toFixed(1);
+
+            resultsDiv.innerHTML = `
+                <div class="results-header">
+                    <h2>📊 Analysis Results</h2>
+                </div>
+                <div class="results-summary">
+                    <div class="summary-card">
+                        <div class="summary-label">Best Match</div>
+                        <div class="summary-value">${topCandidate.filename}</div>
+                        <div class="summary-subtext">Fit score: <strong>${topCandidate.fit_score}%</strong> • Rank #${topCandidate.rank}</div>
+                    </div>
+                    <div class="summary-card secondary">
+                        <div class="summary-label">Overview</div>
+                        <div class="summary-value">${results.length} candidates</div>
+                        <div class="summary-subtext">Average fit score: <strong>${avgFit}%</strong></div>
+                    </div>
+                </div>
+            `;
+
+            results.forEach(result => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+
+                const rankClass = result.rank <= 3 ? `rank-${result.rank}` : '';
+
+                card.innerHTML = `
+                    <div class="result-header">
+                        <div class="result-title">${result.filename}</div>
+                        <div class="rank-badge ${rankClass}">Rank #${result.rank}</div>
+                    </div>
+
+                    <div class="score-section">
+                        <div class="score-item fit-score">
+                            <div class="score-label">Fit Score</div>
+                            <div class="score-value">${result.fit_score}%</div>
+                        </div>
+                        <div class="score-item category-score">
+                            <div class="score-label">Category</div>
+                            <div class="score-value">${result.category}</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Confidence</div>
+                            <div class="score-value">${result.category_confidence}%</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-label">Experience</div>
+                            <div class="score-value">${result.experience_years} yrs</div>
+                        </div>
+                    </div>
+
+                    <div class="skills-section">
+                        <div class="skills-title">✅ Matched Skills (${result.matched_skills.length})</div>
+                        <div class="skills-container">
+                            ${result.matched_skills.map(skill =>
+                    `<span class="skill-tag matched-skill">${skill}</span>`
+                ).join('')}
+                            ${result.matched_skills.length === 0 ? '<em style="color: #6c757d;">No matching skills found</em>' : ''}
+                        </div>
+                    </div>
+
+                    <div class="skills-section">
+                        <div class="skills-title">🔧 All Skills Found (${result.total_skills.length})</div>
+                        <div class="skills-container">
+                            ${result.total_skills.map(skill =>
+                    `<span class="skill-tag">${skill}</span>`
+                ).join('')}
+                        </div>
+                    </div>
+
+                    ${Array.isArray(result.suggested_roles) && result.suggested_roles.length > 0
+                        ? `
+                        <div class="skills-section">
+                            <div class="skills-title">💼 Suggested Roles (${result.suggested_roles.length})</div>
+                            <div class="skills-container">
+                                ${result.suggested_roles.map(role =>
+                                    `<span class="skill-tag matched-skill">${role.role} (${role.score}%)</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        `
+                        : ''
+                    }
+                `;
+
+                resultsDiv.appendChild(card);
+            });
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            // Replace newlines with <br> tags for proper HTML rendering
+            errorDiv.innerHTML = message.replace(/\n/g, '<br>');
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
